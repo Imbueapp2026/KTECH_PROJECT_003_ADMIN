@@ -33,6 +33,7 @@ export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  try {
   if (!(await requireAdmin(_req))) return unauthorized();
   const { id } = await params;
   if (!asUuid(id)) return badRequest("invalid id");
@@ -49,6 +50,10 @@ export async function GET(
     return serverError(error);
   }
   return Response.json({ data });
+  } catch (error) {
+    console.error("[API] GET /api/admin/products/[id] error:", error);
+    return serverError(error);
+  }
 }
 
 interface ProductPatch {
@@ -373,6 +378,7 @@ export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  try {
   if (!(await requireAdmin(req))) return unauthorized();
   const { id } = await params;
   if (!asUuid(id)) return badRequest("invalid id");
@@ -407,4 +413,8 @@ export async function DELETE(
     return serverError(error);
   }
   return Response.json({ data, deleted: true });
+  } catch (error) {
+    console.error("[API] DELETE /api/admin/products/[id] error:", error);
+    return serverError(error);
+  }
 }
