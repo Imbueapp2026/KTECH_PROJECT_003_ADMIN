@@ -1,5 +1,4 @@
 import "server-only";
-import sharp from "sharp";
 
 export const PRODUCT_IMAGE_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
@@ -15,6 +14,7 @@ export async function compressImageUpload(input: ArrayBuffer | Buffer, fileName:
   const outputName = fileName.replace(/\.[^.]+$/, "") || "image";
 
   try {
+    const { default: sharp } = await import("sharp");
     const buffer = await sharp(source, { animated: true })
       .rotate()
       .resize({
