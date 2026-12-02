@@ -1,3 +1,6 @@
+alter table public.categories
+  add column if not exists description text null;
+
 alter table public.products
   add column if not exists offer_price numeric null
   check (offer_price is null or offer_price >= 0);
