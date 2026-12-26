@@ -67,7 +67,6 @@ export async function POST(req: NextRequest) {
   const supabase = getServiceClient();
   const urls: string[] = [];
   const errors: { file: string; error: string }[] = [];
-  let hasProcessingError = false;
 
   for (const file of files) {
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -83,7 +82,6 @@ export async function POST(req: NextRequest) {
     try {
       compressed = await compressImageUpload(await file.arrayBuffer(), file.name);
     } catch (error) {
-      hasProcessingError = true;
       errors.push({ file: file.name, error: error instanceof Error ? error.message : "Image compression failed" });
       continue;
     }
@@ -99,7 +97,6 @@ export async function POST(req: NextRequest) {
       });
 
     if (uploadError) {
-      hasProcessingError = true;
       errors.push({ file: file.name, error: uploadError.message || "Upload failed" });
       continue;
     }
@@ -110,10 +107,7 @@ export async function POST(req: NextRequest) {
 
   // Return partial success if some uploads failed
   if (errors.length > 0 && urls.length === 0) {
-    const errorResponse = NextResponse.json(
-      { error: "All uploads failed", details: errors },
-      { status: hasProcessingError ? 500 : 400 },
-    );
+    const errorResponse = NextResponse.json({ error: "All uploads failed", details: errors }, { status: 400 });
     return withCors(errorResponse, req);
   }
   if (errors.length > 0) {

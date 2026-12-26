@@ -93,24 +93,11 @@ export function ImageUploader({ urls, onChange, disabled }: Props) {
         body: fd,
       });
       const json = await res.json();
-      const uploadErrors = Array.isArray(json.details)
-        ? json.details
-        : Array.isArray(json.errors)
-          ? json.errors
-          : [];
-      const errorDetails = uploadErrors
-        .map((item: { file?: unknown; error?: unknown }) => {
-          const fileName = typeof item.file === "string" ? `${item.file}: ` : "";
-          return typeof item.error === "string" ? `${fileName}${item.error}` : "";
-        })
-        .filter(Boolean)
-        .join("; ");
       if (!res.ok) {
-        setError([json.error ?? "Upload failed", errorDetails].filter(Boolean).join(": "));
+        setError(json.error ?? "Upload failed");
         return;
       }
       onChange([...urls, ...(json.urls as string[])]);
-      if (errorDetails) setError(`Some images failed: ${errorDetails}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
@@ -268,7 +255,7 @@ export function ImageUploader({ urls, onChange, disabled }: Props) {
       />
 
       {error && (
-        <p className="text-sm text-[var(--color-error)] break-words" role="alert">{error}</p>
+        <p className="text-sm text-[var(--color-error)]" role="alert">{error}</p>
       )}
     </div>
   );
