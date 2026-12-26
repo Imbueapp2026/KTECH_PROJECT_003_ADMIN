@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/admin/products/upload": [
+      "node_modules/sharp/**/*",
+      "node_modules/@img/sharp-linux-*/**/*",
+      "node_modules/@img/sharp-libvips-linux-*/**/*",
+    ],
+  },
   images: {
     remotePatterns: [
       {
